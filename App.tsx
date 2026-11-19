@@ -40,7 +40,7 @@ const App: React.FC = () => {
 
   return <div className="app-shell">
     <header className="site-header">
-      <button className="brand" aria-label="CineStream home" onClick={() => { setView('all'); setSubmitted(''); setQuery(''); }}><span className="brand-icon">C<span /></span><span>CINE<span className="brand-light">STREAM</span><small>CURATED BY LUIS</small></span></button>
+      <button className="brand" aria-label="CineStream home" onClick={() => { setView('all'); setSubmitted(''); setQuery(''); }}><span className="brand-icon">C<span /></span><span>CINE<span className="brand-light">STREAM</span><small>CREATED BY MISHA</small></span></button>
       <nav className="main-nav" aria-label="Browse catalog">{sections.map(section => <button key={section.id} aria-current={view === section.id ? 'page' : undefined} className={view === section.id ? 'active' : ''} onClick={() => selectView(section.id)}>{section.label}</button>)}</nav>
       <form className="search-form" role="search" onSubmit={e => { e.preventDefault(); setSubmitted(query.trim()); }}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
