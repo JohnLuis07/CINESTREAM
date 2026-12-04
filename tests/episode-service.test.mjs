@@ -10,7 +10,8 @@ test('real episode metadata and playback numbering', async t => {
   const fetch = globalThis.fetch;
   const oldKey = process.env.TMDB_API_KEY;
   const oldToken = process.env.TMDB_ACCESS_TOKEN;
-  process.env.TMDB_API_KEY = 'test-key'; delete process.env.TMDB_ACCESS_TOKEN;
+  process.env.TMDB_API_KEY = 'test-key';
+  delete process.env.TMDB_ACCESS_TOKEN;
   t.after(() => {
     globalThis.fetch = fetch;
     for (const [key, value] of [['TMDB_API_KEY', oldKey], ['TMDB_ACCESS_TOKEN', oldToken]]) {

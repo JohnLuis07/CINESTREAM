@@ -95,7 +95,7 @@ export const searchMediaWithAI = async (query: string, type: 'all' | 'movie' | '
               return;
             }
           }
-        } catch (e) {}
+        } catch (e) { }
       }
     })());
 
@@ -105,14 +105,14 @@ export const searchMediaWithAI = async (query: string, type: 'all' | 'movie' | '
         try {
           const data = await fetchTMDB(`/search/${type === 'all' ? 'multi' : type}`, { query: q });
           addItems((data.results || []).filter((m: any) => m.media_type !== 'person').map((m: any) => ({
-              id: m.id.toString(), title: m.title || m.name, type: type === 'tv' || m.media_type === 'tv' ? 'tv' : 'movie',
-              year: (m.release_date || m.first_air_date || '').split('-')[0] || 'N/A',
-              overview: m.overview,
-              posterPath: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : `https://picsum.photos/seed/${m.id}/500/750`,
-              backdropPath: m.backdrop_path ? `https://image.tmdb.org/t/p/original${m.backdrop_path}` : `https://picsum.photos/seed/${m.id}/1200/675`,
-              rating: m.vote_average?.toFixed(1)
-            })), q === queryLower ? 9 : 7);
-        } catch (e) {}
+            id: m.id.toString(), title: m.title || m.name, type: type === 'tv' || m.media_type === 'tv' ? 'tv' : 'movie',
+            year: (m.release_date || m.first_air_date || '').split('-')[0] || 'N/A',
+            overview: m.overview,
+            posterPath: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : `https://picsum.photos/seed/${m.id}/500/750`,
+            backdropPath: m.backdrop_path ? `https://image.tmdb.org/t/p/original${m.backdrop_path}` : `https://picsum.photos/seed/${m.id}/1200/675`,
+            rating: m.vote_average?.toFixed(1)
+          })), q === queryLower ? 9 : 7);
+        } catch (e) { }
       }
     })());
   });

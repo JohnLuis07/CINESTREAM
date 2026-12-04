@@ -1,6 +1,20 @@
 import { fetchTMDB, hasTMDBCredentials } from './tmdbService';
-export interface Episode { number: number; season: number; name: string; overview: string; image?: string; airDate?: string; runtime?: number; }
-export interface ShowDetails { id: string; name: string; source: 'TMDB' | 'TVmaze'; seasons: { number: number; name: string; count: number }[]; episodes?: Episode[]; }
+export interface Episode {
+  number: number;
+  season: number;
+  name: string;
+  overview: string;
+  image?: string;
+  airDate?: string;
+  runtime?: number;
+}
+export interface ShowDetails {
+  id: string;
+  name: string;
+  source: 'TMDB' | 'TVmaze';
+  seasons: { number: number; name: string; count: number }[];
+  episodes?: Episode[];
+}
 const maze = async (path: string) => {
   const response = await fetch(`https://api.tvmaze.com${path}`, { signal: AbortSignal.timeout(10000) });
   if (!response.ok) throw new Error('Episode information is unavailable. Please try again.');
