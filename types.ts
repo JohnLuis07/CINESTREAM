@@ -10,6 +10,7 @@ export interface MediaItem {
   backdropPath: string;
   year: string;
   rating?: string;
+  genres?: string[];
 }
 
 export interface PlayerConfig {

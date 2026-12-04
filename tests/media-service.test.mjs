@@ -50,6 +50,63 @@ test('media provider integration', async t => {
     assert.equal(result.items[0].id, '123');
   });
 
+  await t.test('collection requests the selected genre and page for each media type', async () => {
+    const requests = [];
+    globalThis.fetch = async url => {
+      const { pathname, searchParams } = new URL(url);
+      requests.push([pathname, searchParams.get('with_genres'), searchParams.get('page')]);
+      const movie = pathname.endsWith('/movie');
+      return Response.json({
+        results: [{ id: 42, [movie ? 'title' : 'name']: 'Action title' }],
+        total_pages: movie ? 12 : 8
+      });
+    };
+    const result = await service.getCollectionMedia('all', 'Action', 3);
+    assert.deepEqual(requests, [
+      ['/3/discover/movie', '28', '3'],
+      ['/3/discover/tv', '10759', '3']
+    ]);
+    assert.deepEqual(result.items.map(item => item.type), ['movie', 'tv']);
+    assert.equal(result.totalPages, 12);
+  });
+
+  await t.test('TV Horror and Thriller use keywords and keep catalog pagination', async () => {
+    for (const genre of ['Horror', 'Thriller']) {
+      assert.ok(service.supportsGenre(genre, 'tv'));
+      const keyword = genre.toLowerCase();
+      globalThis.fetch = async url => {
+        const { pathname, searchParams } = new URL(url);
+        if (pathname === '/3/search/keyword') {
+          assert.equal(searchParams.get('query'), keyword);
+          return Response.json({ results: [
+            { id: 10, name: keyword },
+            { id: 11, name: `psychological ${keyword}` },
+            { id: 12, name: `${keyword} fan` }
+          ] });
+        }
+        assert.equal(pathname, '/3/discover/tv');
+        assert.equal(searchParams.get('with_keywords'), '10|11');
+        assert.equal(searchParams.has('with_genres'), false);
+        assert.equal(searchParams.get('page'), '2');
+        return Response.json({ results: [{ id: 42, name: 'Example Series' }], total_pages: 4 });
+      };
+      const result = await service.getCollectionMedia('tv', genre, 2);
+      assert.equal(result.items[0].type, 'tv');
+      assert.equal(result.totalPages, 4);
+    }
+  });
+
+  await t.test('TVmaze fallback keeps filtered titles past page one', async () => {
+    globalThis.fetch = async url => url.startsWith('https://api.tvmaze.com/')
+      ? Response.json(Array.from({ length: 45 }, (_, i) => ({
+        show: { ...show, externals: { imdb: `tt${i}` }, genres: ['Comedy'] }
+      })))
+      : Response.json({}, { status: 401 });
+    const result = await service.getCollectionMedia('tv', 'Comedy', 3);
+    assert.equal(result.totalPages, 3);
+    assert.deepEqual(result.items.map(item => item.id), ['tt40', 'tt41', 'tt42', 'tt43', 'tt44']);
+  });
+
   await t.test('movie search stays in movies and preserves IDs shared with TV', async () => {
     globalThis.fetch = async url => {
       if (url.startsWith('https://www.omdbapi.com/')) return Response.json({});
